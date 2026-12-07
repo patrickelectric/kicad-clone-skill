@@ -9,7 +9,10 @@
   in_pad      a via overlapping an SMD pad by more than 0.01 mm (via in pad needs POFV, a paid option).  The thermal vias of an exposed
               pad, the largest pad of its part and on the via's net, are allowed.
   plane_gap   on a layer split into zones of several nets, a via outside every zone or closer than its radius
-              plus house.pcb.via_in_zone_margin to a zone border: it sits in the gap or on its edge
+              plus house.pcb.via_in_zone_margin to a zone border: it sits in the gap or on its edge.
+              It reads the zone outlines, not the fill: with overlapping zones and priorities, a via in the gap
+              of the higher-priority zone still lies inside the lower one's outline and is missed.  Check those
+              layers on a filled plot (routing.md).
   off_centre  a track that runs over a via of its net without ending at or passing through its centre
   near_bend   a via on a straight run closer to a bend than its radius plus half the track width
 

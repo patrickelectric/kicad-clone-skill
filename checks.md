@@ -37,7 +37,7 @@ for no reason.
 | Tracks dropped on a pad side | `scripts/pcb_pads.py --check ends` | 0, or each one explained |
 | Via size | `scripts/pcb_vias.py --check size` | 0 |
 | Via in pad | `scripts/pcb_vias.py --check in_pad` | 0 |
-| Via in a plane gap | `scripts/pcb_vias.py --check plane_gap` | 0 |
+| Via in a plane gap | `scripts/pcb_vias.py --check plane_gap` | 0; reads zone outlines, so with overlapping zones check a filled plot too |
 | Track over a via off centre | `scripts/pcb_vias.py --check off_centre` | 0 |
 | Via too close to a bend | `scripts/pcb_vias.py --check near_bend` | 0 |
 | Empty GND pockets | `scripts/pcbnew/pcb_pockets.py <board>` | no pocket with a via spot |
