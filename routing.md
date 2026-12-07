@@ -72,7 +72,11 @@ can be laid again in minutes. Sizes are in `[house.pcb]` and `[house.netclasses]
 - Vias inside a QFN pin ring: measure from the pad's inner edge, not its centre, and keep `house.pcb.qfn_ring_via_to_drop` off a neighbouring drop. A footprint with longer pads pulls the inner edge in and pushes the vias into the pins.
 - A GND pad hemmed in by other nets (LGA sensor pads between supply pads) gets a starved thermal: tie it with a short track to the nearest decoupling cap return, or give it a via clear of the neighbouring pads.
   When its thermal needs two spokes that meet at 90° on the pad, keep them: the DRC wins over the corner rule. Say so when listing the corners left.
-- Vias are `house.pcb.via` or bigger: smaller ones cost a fab surcharge (`jlc.via_surcharge`). Never put a via in an SMD pad, except the thermal vias of an exposed pad.
+- Vias are `house.pcb.via` or bigger: smaller ones cost a fab surcharge (`jlc.via_surcharge`). Never put a via in an SMD pad, except the thermal via of an exposed pad.
+- An exposed pad gets one thermal via, where the pad has no paste. An open via under a paste window wicks the
+  solder down the hole and away from the pad, and several of them starve the joint. Where the footprint pastes
+  the whole pad, remove one paste window in a project copy of the footprint (workflow.md, `lib/project`) and put
+  the via there.
   Where that via does not fit, feed the pad on the same layer from a neighbouring pad of its net.
 - A through via must clear every layer: check the parts on the other side and the inner-layer tracks under it, with their netclass clearance.
 - Before moving a via, check its new spot on every layer. The tracks that run between a cap and its IC often fill the obvious place.

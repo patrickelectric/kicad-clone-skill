@@ -40,8 +40,8 @@ The files JLC builds from, and the traps between a clean DRC and a board that co
   `(severity ignore)`. Never loosen a global rule for one part.
 - Silk against the board edge is driven by `silk_clearance` with `B.Layer == 'Edge.Cuts'`, not by
   `edge_clearance`.
-- No via in pad: it needs POFV, a paid option, and `scripts/pcb_vias.py --check in_pad` catches it. The thermal
-  vias of an exposed pad are the exception, at the free via size.
+- No via in pad: it needs POFV, a paid option, and `scripts/pcb_vias.py --check in_pad` catches it. The one
+  thermal via of an exposed pad is the exception, at the free via size and where the pad has no paste (routing.md).
 
 ## Silkscreen
 

@@ -36,7 +36,8 @@ JLC page changes, change the profile, not the prose.
 - **Wire parts inside a block; labels only between blocks.** A net label never stands in for a wire between two
   parts of the same block.
 - **Never use an autorouter.** Every track and via is placed on purpose, by hand or in a script.
-- **Never put a via in an SMD pad** (POFV is a paid option), except the thermal vias of an exposed pad.
+- **Never put a via in an SMD pad** (POFV is a paid option), except one thermal via in an exposed pad, placed
+  where the pad has no paste so it can't wick the solder away.
 - **Design rules are JLC limits times `margin`.** Never route to JLC's bare minimum.
 - **Commit only what the working tree holds**, with a path scope and a capitalized imperative verb, signed off,
   one logical change per commit. Commit only when asked.
