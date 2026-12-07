@@ -92,12 +92,14 @@ the file's path and kind:
 <board>: kicad_dru: Allow the 0.15 mm pad gap of the WLP land pattern
 datasheet: Add <MPN>
 AGENTS: Check the CPL of new parts against the JLC footprint
-scripts: <name>: First version
+scripts: <name>: Add first version
 ```
 
 - A change that touches both sides is a series: `sch` first, then `kicad_pro` or `kicad_dru` if the rules
   follow, then `pcb`, then `production`. Each one stands alone.
 - A swapped part also adds the new datasheet and removes the old one, each its own commit.
+- When a fix teaches a rule, the rule commit (`AGENTS: ...`, or this skill) goes right after the board commit
+  that motivated it, in the same series, so the history shows the fix and the reason side by side.
 - The user's hand edit is its own commit; your follow-up fixes go in the next one. Copy their board into the working
   tree and commit it normally.
 - **Commit what the working tree holds.** Never build a commit through the index alone (`git hash-object`,
