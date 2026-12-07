@@ -51,6 +51,8 @@ Run without `--check`, each script runs all its checks.
 
 These have no script. Do them on the renders and the filled board (`scripts/pcbnew/pcb_fill.py`):
 
+- Every I2C device on the overview page shows its 7-bit address, and it matches the datasheet and the wiring of
+  its address pins in the schematic. No two devices on one bus share an address.
 - Compare the bends per net (count and total turning) with the version before: a change must not add bends it
   does not need. `scripts/pcb_diff.py --net` lists the tracks of a net that changed.
 - For every branch that leaves a run to feed a pad, compare its length with the distance from the nearest other
