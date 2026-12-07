@@ -51,6 +51,10 @@ Highest leverage first:
 Present options as a table: what it saves per order, and what it costs to do (parts that move, footprints,
 rerouting, a product decision). Run the estimate again after any change and update the table.
 
+These rules put a price on a choice; they don't block it. Parts on the bottom to save room, or a value in a
+second package where 0603 does not fit, are trade-offs the user decides. Once they have, list them as accepted in the
+board's `AGENTS.md` and stop proposing them again.
+
 ## Before ordering
 
 - `scripts/pcb_fab.py` clean, production files regenerated (production.md), CPL checked.
