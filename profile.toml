@@ -50,7 +50,7 @@ mask_bridge_black_white = 0.13
 mask_to_trace = 0.09
 plugged_via_max_diameter = 0.50  # vias filled with mask, no opening on either side
 board_min = [3, 3]               # mm; castellated or plated edges 10 x 10
-panel_min = [70, 70]             # V-cut panel; also the smallest board Standard PCBA takes without rails
+panel_min = [70, 70]             # V-cut panel; the capabilities page asks 70 x 70 for Standard PCBA, but a 32 x 55 board was quoted with no rails fee
 board_spacing_in_panel = 2.0
 rails = 5.0                      # SMT tooling edge; 2 mm tooling holes, 1 mm fiducials 3.85 mm from the panel edge
 

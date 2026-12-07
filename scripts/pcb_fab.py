@@ -44,9 +44,7 @@ def main():
 
     x0, y0, x1, y1 = b.outline()
     w, h = x1 - x0, y1 - y0
-    pw, ph = prof['jlc']['pcb']['panel_min']
-    print('note   board     %.1f x %.1f mm, %d copper layers%s' % (w, h, len(b.copper_layers()),
-          ', under %d x %d: JLC adds rails or a panel (fee on the quote)' % (pw, ph) if w < pw or h < ph else ''))
+    print('note   board     %.1f x %.1f mm, %d copper layers' % (w, h, len(b.copper_layers())))
 
     lo, hi = prof['house']['pcb']['mounting_ring']
     for f in b.fps:

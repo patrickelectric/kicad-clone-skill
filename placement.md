@@ -5,8 +5,8 @@ render (`scripts/pcb_render.sh`) and the open questions.
 
 ## Board
 
-- The outline sits on `Edge.Cuts` with rounded corners. The product sets the board size: under `jlc.pcb.panel_min`
-  on a side, JLC adds rails or a panel, and the fee shows on the quote (cost.md). Don't grow the board for it.
+- The outline sits on `Edge.Cuts` with rounded corners. The product sets the board size. A 32 x 55 mm board, under
+  `jlc.pcb.panel_min`, was quoted with Panel $0.00 and no rails fee, so don't grow the board for it.
 - Mounting holes are KiCad `MountingHole` footprints with a pad (parts.md). Keep parts and tracks out of the screw
   head and standoff area round each hole, on both sides.
 - **Default:** every SMD part on the top side. One SMD part on the bottom adds a second setup and stencil to
