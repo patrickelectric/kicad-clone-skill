@@ -102,9 +102,15 @@ can be laid again in minutes. Sizes are in `[house.pcb]` and `[house.netclasses]
 - After every reroute, run `scripts/pcbnew/pcb_pockets.py` and give every pocket with a via spot its via. Area
   is not the filter, whether a legal via fits is.
 - A 0.6 mm gap across one track between a pocket and the main pour is just the track itself, not a fence you can
-  fix by nudging it. Fill a copy (`scripts/pcbnew/pcb_fill.py`), plot the layer, and find the real neck: usually a
-  via ring against a pad's thermal gap or another track's clearance, often 0.01 to 0.05 mm short. Slide the via
-  along its own track so no jog appears.
+  fix by nudging it. Fill a copy and plot the layer:
+
+  ```sh
+  scripts/pcbnew/kicad-python.sh scripts/pcbnew/pcb_fill.py <board>.kicad_pcb /tmp/filled.kicad_pcb
+  kicad-cli pcb export svg --layers In1.Cu,Edge.Cuts --mode-single --fit-page-to-board -o /tmp/In1.svg /tmp/filled.kicad_pcb
+  ```
+
+  Then find the real neck: usually a via ring against a pad's thermal gap or another track's clearance, often 0.01
+  to 0.05 mm short. Slide the via along its own track so no jog appears.
 - GND pads get the thermal gap (`house.pcb.gnd_thermal_gap`), not the clearance: do the neck arithmetic with it.
 - A GND stub from a pad into the open pour looks like a dead end, but it is often the second spoke of a pad hemmed
   in by other nets. Deleting it gives a `starved_thermal` error: check the DRC before calling a track useless.
