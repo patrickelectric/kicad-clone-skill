@@ -17,18 +17,24 @@ The fees are only the PCBA charges without the parts.  The parts are most of the
 whole PCBA charge, and the parts are listed by cost.  --pcb adds the PCB fabrication price for the BOM's board
 count.  Other board counts scale the BOM: same unit price and same attrition, so treat them as a guide and re-quote.
 
-X-ray is a guess from the footprint (profile.toml [jlc.xray]): exposed-pad and area-array packages count,
-crystals and oscillators don't.  JLC decides which parts it X-rays and the part page doesn't say; the quote's
-X-ray fee is rate x parts x boards, so read the real count from it and give it with --xray-count.
+X-ray comes from JLC: every part page carries an X-ray flag ("xrayFlag" in the page data) and JLC X-rays the
+flagged parts, whatever the package (navigator-usb: 5 flagged parts, 5 billed; its QFN, DFN, SON and one LGA part
+were not flagged).  The flags are read by LCSC number and cached in ~/.cache/kicad-clone-skill; a part
+whose flag can't be read falls back to the footprint guess (profile.toml [jlc.xray]) with a warning.  JLC can
+still add a part at review: the quote's X-ray fee is rate x parts x boards, so read the real count from it and
+give it with --xray-count.
 
   jlc_cost.py board.kicad_pcb --bom jlc_bom.xls --pcb 14.00 --xray-count 5"""
 import argparse
 import collections
+import concurrent.futures
 import io
+import json
 import math
 import os
 import re
 import sys
+import urllib.request
 import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,6 +43,9 @@ from kicad_sexpr import Board, load_profile  # noqa: E402
 PROFILE = load_profile()
 FEE = PROFILE['jlc']['assembly']
 XRAY = PROFILE['jlc']['xray']
+PART_PAGE = 'https://jlcpcb.com/partdetail/%s'
+XRAY_CACHE = os.path.join(os.environ.get('XDG_CACHE_HOME') or os.path.expanduser('~/.cache'),
+                          'kicad-clone-skill', 'jlc_xray.json')
 
 
 def hidden_joints(lib_id):
@@ -48,6 +57,40 @@ def hidden_joints(lib_id):
     if lib in XRAY['libraries']:
         return True
     return lib in XRAY['name_pattern_libraries'] and re.search(XRAY['name_pattern'], name) is not None
+
+
+def parse_xray_flag(page):
+    """the X-ray flag in the data the JLC part page embeds (escaped JSON), None when the page has none"""
+    match = re.search(r'xrayFlag\\?"\s*:\s*(true|false)', page)
+    return None if match is None else match.group(1) == 'true'
+
+
+def fetch_xray_flag(lcsc):
+    try:
+        request = urllib.request.Request(PART_PAGE % lcsc, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return parse_xray_flag(response.read().decode('utf-8', 'replace'))
+    except OSError:
+        return None
+
+
+def xray_flags(lcscs, fetch=True):
+    """JLC's X-ray flag per LCSC number, from the cache or the part page; None where it couldn't be read"""
+    try:
+        with open(XRAY_CACHE) as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    missing = sorted(set(lcscs) - set(cache)) if fetch else []
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        for lcsc, flag in zip(missing, pool.map(fetch_xray_flag, missing)):
+            if flag is not None:
+                cache[lcsc] = flag
+    if missing:
+        os.makedirs(os.path.dirname(XRAY_CACHE), exist_ok=True)
+        with open(XRAY_CACHE, 'w') as f:
+            json.dump(cache, f, indent=0, sort_keys=True)
+    return {lcsc: cache.get(lcsc) for lcsc in lcscs}
 
 
 def xray_fee(parts, n):
@@ -131,6 +174,10 @@ def self_test():
     assert not hidden_joints('Oscillator:Oscillator_SMD_SiT_PQFN-4Pin_3.2x2.5mm')
     assert not hidden_joints('Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm')
     assert hidden_joints('jlc:LGA-14_L3.0-W2.5-P0.50')
+    # the flag as the part page embeds it, escaped inside a script string or plain
+    assert parse_xray_flag('"moistureSensitivityLevelEn\\":\\"MSL 3\\",\\"xrayFlag\\":true,\\"componentLibraryType') is True
+    assert parse_xray_flag('{"xrayFlag": false}') is False
+    assert parse_xray_flag('<html>no part data</html>') is None
     # X-ray tiers apply to the whole count: 50 parts are 50 x the 11-50 rate, 51 parts are cheaper than 50
     assert xray_fee(5, 10) > xray_fee(51, 1) and abs(xray_fee(5, 10) - 50 * XRAY['tiers'][1][1]) < 1e-9
     # the 2026-12-07 navigator-usb quotes, 10 boards, 2 sides, 44 lines, 416 SMD pads, 5 X-ray parts, 17.6 cm2
@@ -171,9 +218,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('board', nargs='?')
     ap.add_argument('boards', nargs='*', type=int, help='board counts (default 5 10, or the BOM export count)')
-    ap.add_argument('--xray', default='', metavar='REF,...', help='parts JLC X-rays that the footprint guess misses')
-    ap.add_argument('--no-xray', default='', metavar='REF,...', help='parts the guess counts that JLC does not X-ray')
-    ap.add_argument('--xray-count', type=int, metavar='N', help='X-ray parts per board JLC bills (X-ray fee / rate / boards); replaces the guess')
+    ap.add_argument('--xray', default='', metavar='REF,...', help='parts JLC X-rays that the flag (or the footprint guess) misses')
+    ap.add_argument('--no-xray', default='', metavar='REF,...', help='parts counted that JLC does not X-ray')
+    ap.add_argument('--xray-count', type=int, metavar='N', help='X-ray parts per board JLC bills (X-ray fee / rate / boards); replaces the count')
+    ap.add_argument('--offline', action='store_true', help="don't fetch X-ray flags: the cache, then the footprint guess")
     ap.add_argument('--bom', metavar='FILE', help='JLC BOM tool export (the .xls/.xlsx from the quote page): adds the parts')
     ap.add_argument('--pcb', type=float, metavar='USD', help='PCB fabrication price from the quote, for the BOM export board count')
     ap.add_argument('--confirm-placement', action='store_true', help='add the optional Confirm Parts Placement fee')
@@ -191,7 +239,16 @@ def main():
     joints = sum(1 for f in parts for p in f['pads'] if p['kind'] == 'smd' and p['num'])
     manual = sum(1 for f in parts if 'through_hole' in f['attr'] for p in f['pads'] if p['kind'] == 'thru_hole' and p['num'])
     add, drop = (set(filter(None, s.split(','))) for s in (a.xray, a.no_xray))
-    guess = sorted(f['ref'] for f in parts if (hidden_joints(f['lib']) or f['ref'] in add) and f['ref'] not in drop)
+    flags = xray_flags(list(refs_per_lcsc), fetch=not a.offline)
+    unknown = sorted(f['ref'] for f in parts if flags[f['props']['LCSC']] is None)
+    if unknown:
+        print('warning: no JLC X-ray flag for %s, used the footprint guess for them' % ' '.join(unknown))
+
+    def flagged(f):
+        flag = flags[f['props']['LCSC']]
+        return hidden_joints(f['lib']) if flag is None else flag
+
+    guess = sorted(f['ref'] for f in parts if (flagged(f) or f['ref'] in add) and f['ref'] not in drop)
     xray = a.xray_count if a.xray_count is not None else len(guess)
     x0, y0, x1, y1 = b.outline()
     w, h = x1 - x0, y1 - y0
@@ -207,7 +264,7 @@ def main():
     print('board %.1f x %.1f mm' % (w, h))
     print('BOM lines %d, SMD joints %d (JLC bills about %.2f x that), THT joints JLC solders %d' % (
         lines, joints, FEE['smt_billed_joint_ratio'], manual))
-    print('X-ray parts per board %d %s' % (xray, ('(--xray-count) guess was %d: ' % len(guess) if a.xray_count is not None else '')
+    print('X-ray parts per board %d %s' % (xray, ('(--xray-count) flagged %d: ' % len(guess) if a.xray_count is not None else '')
                                           + ' '.join(guess)))
     print('assembled sides %d%s' % (sides, ', bottom: ' + ' '.join(bottom) if bottom else ''))
     print('hand soldered (no LCSC):', ' '.join(sorted(f['ref'] for f in b.fps if f not in parts and f['pads'])))
