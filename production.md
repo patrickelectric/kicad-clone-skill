@@ -57,6 +57,10 @@ The files JLC builds from, and the traps between a clean DRC and a board that co
   touches no pad or other silk.
 - A drawing that must not reach the fab (a note, a keep-out sketch) goes on `User.Drawings` with a note saying
   why, never on the silk layers.
+- Library silk that has to go (it runs over a pad or off the board) moves to `User.Drawings` on that footprint.
+  KiCad then reports `lib_footprint_mismatch` for it, because the footprint no longer matches its library. That
+  warning is expected: add a short `Note:` text on `User.Comments` beside the board saying what moved and why, and
+  list it as accepted in the board's `AGENTS.md`.
 
 ## Ordering
 

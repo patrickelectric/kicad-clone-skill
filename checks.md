@@ -26,7 +26,7 @@ for no reason.
 
 | Check | Command | Pass |
 |---|---|---|
-| DRC and parity | `scripts/pcb_drc.py <board>` | 0 copper, 0 unconnected, 0 parity; warnings read and listed |
+| DRC and parity | `scripts/pcb_drc.py <board>` | 0 copper, 0 unconnected, 0 parity; warnings read and listed (`lib_footprint_mismatch` from silk moved to `User.Drawings` is accepted, production.md) |
 | JLC and house rules | `scripts/pcb_fab.py <board>` | 0 errors; notes read |
 | Off-45 segments | `scripts/pcb_tracks.py --check off45` | 0 |
 | 90° and acute corners | `scripts/pcb_tracks.py --check corners` | 0, or each one explained |
