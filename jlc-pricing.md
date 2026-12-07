@@ -261,7 +261,7 @@ Sources: https://jlcpcb.com/help/article/pcb-assembly-faqs (item 6, 7), https://
 - **Cost of double-sided on Standard** `[INF]` from the fee table: setup +$25.56 and stencil +$8.21, which is +$33.77 per order, plus more joints.
 - **THT / manual** `[JLC]`: both tiers accept through-hole parts that are marked for THT or wave soldering in the library. Cost $0.0164 per joint plus $3.58 labour per order, no feeder loading fee, and about +1 day build time. JLCPCB's example: a 20-pin header on 5 boards adds about $5. Shell tabs of USB-C receptacles count as joints. `[INF]` At prototype volumes THT is cheap per joint. The big risks are bottom-side THT (double-sided) and added days.
 - **Stacked or manual-extra parts** `[JLC]`: wires soldered to the PCB, a DIP IC in a DIP socket, and similar: "normally a small additional charge" for manual work (capabilities FAQ).
-- **BGA / QFN / LGA / WLCSP** `[JLC]`: supported. X-ray is applied automatically when such parts are detected, billed per the X-ray tiers in 3.1. Part pages show an "X-ray Inspection: Required" flag where applicable.
+- **BGA / QFN / LGA / WLCSP** `[JLC]`: supported. X-ray is "a required quality control step", applied automatically when the system detects a hidden-joint part (https://jlcpcb.com/capabilities/pcb-assembly-capabilities), billed per inspected component at the tiers in 3.1 (https://jlcpcb.com/help/article/pcb-assembly-price). The detection is per part number: the part page carries `xrayFlag` in its data ("X-ray Inspection: Required" when set), and it matched the navigator-usb quote 5 for 5 (5.6). It is not the package: most QFN, DFN and SON parts have no flag. Variants differ (ESP32-S3-WROOM-1-N8R8 C2913201 no flag, N16R8 C2913202 flagged). JLC says the system "cannot guarantee 100% accurate identification" and takes extra X-ray requests in the order remarks (https://jlcpcb.com/help/article/x-ray-inspection-report-interpretation-guide), so the quote is final.
 - **Fine-pitch** `[JLC]`: Economic needs IC pitch >= 0.4 mm and BGA pitch >= 0.5 mm. Standard goes to 0.35 mm IC and 0.3-0.35 mm BGA (pages conflict).
 - **0201/01005** `[JLC]`: Standard only. JLCPCB recommends evaluating a step stencil for 01005 and for mixed very different package sizes (capabilities FAQ). `[INF]` A step stencil is a possible extra cost. The stencil extra-cost article lists electro-polishing +$7.25, special thickness, more than 5,000 apertures +$1.5 per 1000, and irregular apertures >= $7.5, but these refer to standalone stencil orders. Whether they apply inside PCBA is `[UNVERIFIED]`.
 - **Component spacing / orientation** `[JLC]` (https://jlcpcb.com/help/article/advice-for-bom-and-cpl-files-preparation): minimum 0.2 mm between any two different designators in the CPL. At most 200 designators per BOM line. BOM and CPL designators must match exactly (case-sensitive). Mixed Top/Bottom in one CPL file.
@@ -318,7 +318,7 @@ Every unique part number costs $1.53 on Standard (any library type) and $3.07 on
 | C1 | **Single-sided assembly.** Put all SMT parts on one side. Check THT parts on the bottom too (they count). | +$33.77 per order avoided (setup +$25.56, stencil +$8.21, `[INF]`), plus fewer joints and a shorter build | Board area grows. JLCPCB's advice: quote a slightly larger single-sided version first; on small boards the extra area often costs less (https://jlcpcb.com/blog/reduce-pcb-assembly-cost-prototype). Board must still meet the 100x100 mm cheap tier if possible. |
 | C2 | **Avoid THT** where an SMD part exists: pin headers, USB-C, terminal blocks, board-to-board. | THT joint $0.0164 plus $3.58 per order. For 40 THT joints on 5 boards, `[INF]`: 40 x 5 x 0.0164 + 3.58 = $6.86 | cable-strain parts (PWM connectors, power) may need THT for strength. JLCPCB says SMD pads under repeated stress can lift. The cost is small; the real risk is bottom-side THT turning the order double-sided and adding about 1 day. |
 | C3 | Leave hand-soldered parts (large connectors, odd parts) **unselected** and solder by hand. | removes their joints, any manual fee and possible sourcing issues | labour on your side; do not do this for WLCSP, LGA or QFN parts |
-| C4 | X-ray parts: count BGA, QFN, LGA, WLCSP parts per board. Check which are flagged on the part page. | each inspected part costs $0.82 to $1.64 at 5 to 50 boards `[INF]`. 5 flagged parts x 5 boards = 25 placements, about $20.50 at the $0.82 tier. | mostly unavoidable for the MCU, IMUs and mag. Avoid adding extra hidden-joint parts (LGA regulators, QFN drivers) when a SOIC/SOT part exists |
+| C4 | X-ray parts: count the parts whose part page has the X-ray flag (`jlc_cost` reads it), not the BGA, QFN or LGA packages. | each inspected part costs $0.82 to $1.64 at 5 to 50 boards `[INF]`. 5 flagged parts x 5 boards = 25 placements, about $20.50 at the $0.82 tier. | mostly unavoidable for the IMUs and magnetometers. When two parts do the same job, pick the one without the flag; an unflagged QFN costs no more than a SOIC |
 | C5 | Min 0.2 mm between parts, no overlaps, designators BOM = CPL, rotations verified. | avoids a review hold: a query can cost a day. "Confirm Parts Placement" is $0.45 | none |
 | C6 | Vias in SMD pads: avoid unless needed. If needed (QFN-80 EP thermal vias, WLCSP fan-out), use filled/capped vias or accept solder wicking. | tented vias are free. POFV (epoxy-filled and capped) costs about $20 on 4 layers (`[3P]` doc, 2026-09-14) and is included on 6+ layers. | for the QFN exposed pad, thermal vias with a small drill (0.2-0.3 mm) in the pad are common; they may wick solder. `[ENG]`: tent or plug, or use the finish and the stencil aperture tricks recommended by the library footprint. |
 
@@ -363,7 +363,7 @@ All fee constants are `[JLC]` from section 3.1 (Oct 22, 2026 table) as the quote
 - `E` = unique Extended lines (excluding Preferred Extended).
 - `J` = SMT solder joints per board (sum of pins of all SMT parts; count thermal pads and shield tabs as the quote does).
 - `T` = THT joints per board (0 if none).
-- `X` = hidden-joint parts per board that get X-ray (BGA, QFN, LGA, WLCSP flagged by JLC).
+- `X` = parts per board whose JLC part page has the X-ray flag.
 - `S` = 1 or 2 populated sides.
 - `A` = board area in cm2.
 - `P` = 1 if the order has a Standard-only part or other Standard trigger, otherwise 0.
@@ -436,7 +436,7 @@ and the BOM tool export are the user's), the model of 5.2 with the profile value
 | Components (44 items) | 204.94 | 187.62 | from `--bom` | quote 2 = the sum of the export's 44 lines to the cent |
 | Feeder loading | 68.20 | 68.20 | 68.20 | 44 x 1.55: every line, Basic and Extended; no Extended fee |
 | SMT assembly | 8.00 | 8.21 | 8.12 | 416 pads x 10 boards x 0.0016 would be 6.66; see below |
-| X-ray | 41.50 | 41.50 | 41.50 | 50 parts x 0.83, so 5 parts per board; the footprint guess was 10 (49.00) |
+| X-ray | 41.50 | 41.50 | 41.50 | 50 parts x 0.83, so 5 parts per board: the 5 with the X-ray flag. The footprint guess was 10 (49.00) |
 | Packaging | 0.51 | 0.51 | 0.50 | |
 | **PCBA** | **391.19** | **374.08** | 373.98 | within 0.1 % when given the quote's components |
 
@@ -454,7 +454,10 @@ What the quotes settle:
 - **X-ray tiers** bill the whole count at one rate: 50 x 0.83 = 41.50 where tier by tier is 49.70.
 - **SMT** is 5000 joints in quote 1 (8.00) and 5130 in quote 2 (8.21) at 0.0016, against 4160 pads. The ratio 1.22
   is only a fit. `[UNVERIFIED]` how JLC counts joints, and whether 8.00 is a minimum.
-- **Which 5 parts JLC X-rays** is unknown: the part page (checked for the TPS2121RUXR) has no X-ray flag.
+- **Which 5 parts JLC X-rays:** the 5 whose part page has `xrayFlag` true (checked 2026-12-07): BMI270 C2836813,
+  LSM6DSV16X C5267406, BMP581 C5362283, QMC6309 C5439871, MMC5603NJ C404328. The other hidden-joint parts have it
+  false: RP2354A C41378174 (QFN-60), MCP2518FD C621395 (DFN-14), TCAN1044 C5215851 (SON-8), TPS2121 C485916 (VQFN),
+  IIS2MDC C2655002 (LGA-12).
 
 ## 6. Input the analysing AI should request, and the output it should produce
 
