@@ -7,7 +7,7 @@ usage: scripts/pcbnew/kicad-python.sh <script.py> [args ...]
 The scripts in scripts/pcbnew/ need the zone filler, which only exists in KiCad's own pcbnew module, so they
 cannot run through uv.  This finds that Python: $KICAD_PYTHON, then the macOS app bundle, then a system
 python3 that can import pcbnew (Linux packages install it there).  pcbnew's own noise (wxApp, swig, Debug
-lines) is filtered out of stderr.  Everything else in scripts/ reads the KiCad files directly; keep it that way.
+lines) is filtered out of stderr, and the script's exit status is kept.  Everything else in scripts/ reads the KiCad files directly; keep it that way.
 USAGE
 }
 [ $# -ge 1 ] && [ "$1" != "-h" ] && [ "$1" != "--help" ] || { usage; [ $# -ge 1 ]; exit $?; }
@@ -17,8 +17,12 @@ for py in "$KICAD_PYTHON" \
 	[ -n "$py" ] || continue
 	command -v "$py" >/dev/null 2>&1 || [ -x "$py" ] || continue
 	if "$py" -c 'import pcbnew' >/dev/null 2>&1; then
-		{ "$py" "$@" 2>&1 1>&3 3>&- | grep -v 'stdpbase\|Debug\|swig\|traits\|wxApp' >&2; } 3>&1
-		exit 0
+		err=$(mktemp) || exit 1
+		"$py" "$@" 2>"$err"
+		rc=$?
+		grep -v 'stdpbase\|Debug\|swig\|traits\|wxApp' "$err" >&2
+		rm -f "$err"
+		exit $rc
 	fi
 done
 echo "no Python with pcbnew found: install KiCad or set KICAD_PYTHON" >&2
