@@ -57,8 +57,11 @@ These have no script. Do them on the renders and the filled board (`scripts/pcbn
   pad of the net on that layer, pins of the same part included. When that pad is closer, chain from it, unless
   copper of another net blocks the way. When the chain needs its via moved and the new spot makes other bends or
   skims a pad, keep the branch and say why.
-- No path turning back on one layer at a pad, and no line of a group changing its gap to its neighbour outside a
-  bend.
+- No path turning back on one layer at a pad.
+- No line of a group (a bus, a pair) changing its gap to its neighbour outside a bend.
+- After moving or swapping a part, its reference touches no pad, no other silk and stays on the board.
+- A swapped footprint lands on the JLC footprint of its LCSC number: rotation and worst pad offset
+  (production.md, Placement file).
 - At every via that ends a track on a poured layer, cut the filled pour round the via: two pieces reaching its
   edge mean the pour does not wrap it. Name the copper that closes the gap, and move the via where it has room.
   Vias of a pair or bus that end side by side can't open: leave them.
@@ -67,3 +70,19 @@ These have no script. Do them on the renders and the filled board (`scripts/pcbn
 - No new courtyard overlaps (`pcb_drc.py` lists them among the warnings).
 - When a part is swapped, compare the netlist: only the nets of that part may change.
 - Regenerate the production files and compare the gerbers without their creation-date lines (production.md).
+
+## Possible future tools
+
+An earlier board had scripts for some of the checks above. They are not ported here; until they are,
+these stay by eye:
+
+- `fp_match`: the rotation and pad offset that put a KiCad footprint on a JLC one.
+- `groups`: lines of a bus that stop keeping their gap.
+- `pcb_silk`: references touching pads, other silk or the board edge.
+- `turns`: paths turning back more than 90° at a pad.
+- `branches`, `chain_pairs`: branches a chain from a closer pad would shorten.
+- A bend count per net (count and total turning), to diff against the last commit.
+- `necks`, `fences`: vias the pour doesn't wrap, and the narrowest neck that keeps a pocket empty (filled board).
+- `tee_fix`, `stitch`, `pocket_fill`: writers for the T-to-Y cuts, stitching vias and pocket vias.
+- `gaps`, `fillview`, `via_spot`: where stitching left holes, a picture of the real fill, and what a via at a
+  point would hit.
