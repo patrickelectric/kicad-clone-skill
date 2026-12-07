@@ -73,6 +73,18 @@ def kicad_cli():
     raise SystemExit('kicad-cli not found: set KICAD_CLI')
 
 
+# DRC violation types that are copper problems: a board with any of them is not done.  pcb_drc and pcb_route share it.
+COPPER_PROBLEMS = frozenset({
+    'clearance', 'shorting_items', 'tracks_crossing', 'hole_clearance', 'via_dangling', 'track_dangling',
+    'copper_edge_clearance', 'hole_to_hole', 'annular_width', 'track_width', 'via_diameter', 'drill_out_of_range',
+    'starved_thermal', 'connection_width'})
+
+
+def copper_problems(report):
+    """Copper problems in a kicad-cli DRC JSON report, leaving out the ones set to severity ignore"""
+    return [v for v in report.get('violations', []) if v['type'] in COPPER_PROBLEMS and v.get('severity') != 'ignore']
+
+
 def run_cli(args, cwd):
     """kicad-cli from the project directory, so the project libraries and rules are found"""
     r = subprocess.run([kicad_cli()] + args, cwd=cwd, capture_output=True, text=True)

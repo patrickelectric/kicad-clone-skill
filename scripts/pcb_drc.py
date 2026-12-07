@@ -20,11 +20,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kicad_sexpr import run_cli  # noqa: E402
-
-COPPER = {'clearance', 'shorting_items', 'tracks_crossing', 'hole_clearance', 'via_dangling', 'track_dangling',
-          'copper_edge_clearance', 'hole_to_hole', 'annular_width', 'track_width', 'via_diameter', 'drill_out_of_range',
-          'starved_thermal', 'connection_width'}
+from kicad_sexpr import copper_problems, run_cli  # noqa: E402
 
 
 def main():
@@ -42,7 +38,7 @@ def main():
     v = r.get('violations', [])
     unc = r.get('unconnected_items', [])
     par = r.get('schematic_parity', [])
-    copper = [x for x in v if x['type'] in COPPER and x.get('severity') != 'ignore']
+    copper = copper_problems(r)
     print('types: ' + ', '.join('%s %d' % kv for kv in sorted(collections.Counter(x['type'] for x in v).items())))
     for x in v:
         if a.all or not x['type'].startswith('silk'):

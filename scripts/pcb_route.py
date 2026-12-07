@@ -42,11 +42,9 @@ import tempfile
 import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kicad_sexpr import Board, fmt, load_profile, replace_spans, run_cli, top_items  # noqa: E402
+from kicad_sexpr import Board, copper_problems, fmt, load_profile, replace_spans, run_cli, top_items  # noqa: E402
 
 LAYER = {'F': 'F.Cu', 'B': 'B.Cu', 'In1': 'In1.Cu', 'In2': 'In2.Cu', 'In3': 'In3.Cu', 'In4': 'In4.Cu'}
-COPPER = {'clearance', 'shorting_items', 'tracks_crossing', 'hole_clearance', 'via_dangling', 'track_dangling',
-          'copper_edge_clearance', 'hole_to_hole', 'annular_width', 'track_width', 'via_diameter', 'drill_out_of_range'}
 
 
 def octo(pts, diag_first=False):
@@ -180,10 +178,10 @@ class Route:
     def check(self, nets=()):
         """DRC (kicad-cli) of the saved board: copper problems, and what is still unconnected on these nets"""
         out = os.path.join(tempfile.mkdtemp(prefix='route-'), 'drc.json')
-        run_cli(['pcb', 'drc', '--format', 'json', '--schematic-parity', '-o', out, os.path.basename(self.path)],
+        run_cli(['pcb', 'drc', '--format', 'json', '--schematic-parity', '--severity-all', '-o', out, os.path.basename(self.path)],
                 os.path.dirname(os.path.abspath(self.path)))
         d = json.load(open(out))
-        bad = [v for v in d['violations'] if v['type'] in COPPER]
+        bad = copper_problems(d)
         for v in bad:
             print(' ', v['type'], v['description'][:70], '|', ' / '.join(i['description'][:45] for i in v['items']))
         want = {self.net(n).rsplit('/', 1)[-1] for n in nets}
