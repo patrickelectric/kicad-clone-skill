@@ -9,6 +9,7 @@
   - `[JLC]` = read on a JLCPCB page opened on 2026-12-05 (URL given).
   - `[3P]` = third-party page or mirror (named). Treat as indicative.
   - `[INF]` = my inference or arithmetic from `[JLC]` numbers. Formula shown.
+  - `[QUOTE]` = read off a live JLCPCB quote or its BOM tool export (section 5.6).
   - `[ENG]` = general engineering practice, not a JLCPCB statement.
   - `[UNVERIFIED]` = could not be confirmed. Do not rely on it.
 
@@ -195,7 +196,7 @@ Source: https://jlcpcb.com/help/article/pcb-assembly-price ("Last updated on Oct
 
 Open questions on this table:
 - The page does not say when the "Pre-reflow soldering $0.016/joint" line applies or when the rigid-PCB fixture line applies. Neither shows in JLCPCB's worked examples. `[UNVERIFIED]`: do not assume they are charged on every order. Confirm on the quote. The analysing AI should look for them on the real quote breakdown.
-- X-ray tiers say "Component Quantity". `[INF]` I read it as the count of inspected component placements in the whole order (parts per board x boards), billed at the tier rate for that total. `[UNVERIFIED]` whether the rate applies to the whole count or marginally per tier.
+- X-ray tiers say "Component Quantity". Settled by the 2026-12-07 quotes (5.6): the count is parts per board x boards for the whole order, billed at the rate of its tier, the whole count at that one rate.
 - Older JLCPCB pages show stale numbers. https://jlcpcb.com/help/article/pcb-assembly-faqs (Sep 09, 2026) still says setup $8.00, stencil $1.50, SMT $0.0017/joint, hand labour $3.5, manual $0.0173/joint, and "$3 per extended component". Use the Oct 22, 2026 table above. The flex fixture figure on the capabilities page ($23.57) differs from the fee table ($24.63), same cause.
 
 ### 3.2 Economic vs Standard: eligibility `[JLC]`
@@ -354,7 +355,7 @@ Every unique part number costs $1.53 on Standard (any library type) and $3.07 on
 
 ## 5. Worked cost model
 
-All fee constants are `[JLC]` from section 3.1 (Oct 22, 2026 table). Component prices, shipping and taxes are not modelled: take them from the quote or from the BOM. PCB fabrication is a separate quote term.
+All fee constants are `[JLC]` from section 3.1 (Oct 22, 2026 table) as the quotes of 5.6 billed them. Component prices are not in the formula: they are most of the price, so take them from the BOM tool export (`jlc_cost --bom`). Shipping and taxes are not modelled. PCB fabrication is a separate quote term.
 
 ### 5.1 Inputs
 - `N` = number of assembled boards (PCBA quantity).
@@ -369,16 +370,16 @@ All fee constants are `[JLC]` from section 3.1 (Oct 22, 2026 table). Component p
 
 ### 5.2 Formula for Standard PCBA (use when P = 1)
 ```
-setup     = 25.56 if S == 1 else 51.12
-stencil   = 8.21  if S == 1 else 16.42
-loading   = 1.53 * U
-smt       = 0.0016 * J * N                    # 0.0013 / 0.0012 above 50k / 100k joints
+setup     = 25.75 if S == 1 else 51.50        # page: 25.56 / 51.12, the quotes billed 0.7 % more (5.6)
+stencil   = 8.27  if S == 1 else 16.54        # page: 8.21 / 16.42
+loading   = 1.55 * U                          # page: 1.53
+smt       = 0.0016 * 1.22 * J * N             # 0.0013 / 0.0012 above 50k / 100k joints; the 1.22 only fits the quotes (5.6)
 tht       = (0.0164 * T * N + 3.58) if T > 0 else 0
 xray_n    = X * N
-xray      = xray_n * rate(xray_n)             # rate: 1.64 (1-10), 0.82 (11-50), 0.49 (51-200), 0.33 (201-500), 0.25 (501-1000), 0.16 (1001-3000), 0.082 (3001+)   [INF: whole count billed at the tier rate]
+xray      = xray_n * rate(xray_n)             # rate: 1.65 (1-10), 0.83 (11-50), 0.49 (51-200), 0.33 (201-500), 0.25 (501-1000), 0.16 (1001-3000), 0.082 (3001+)   [whole count billed at the tier rate, 5.6]
 packing   = 0.50 + 0.00003 * A
 min_sur   = max(0, 0.48 * N - smt)            # per-board minimum SMT charge
-confirm   = 0.45                              # optional
+confirm   = 0.45                              # optional: only when ticked, the quotes have no such line
 assembly_fees = setup + stencil + loading + smt + tht + xray + packing + min_sur + confirm
 ```
 Not in the formula because their trigger is unclear (`[UNVERIFIED]`): "pre-reflow soldering $0.016/joint", "fixture" ($16.42 for 1-29 pcs if charged), "handling fee" (only when an order also qualifies for Economic), "stencil storage" $4.93 (optional), "large size" $57.46 (area > 650 cm2).
@@ -418,9 +419,42 @@ Sensitivity of that example (`[INF]`, same constants):
 Reference only (an Economic order with E = 12 Extended lines, N = 5, J = 450, 0 THT, no X-ray): 8.18 + 1.53 + 3.07 x 12 + 3.60 + 0.45 = $50.60. The gap is why one Standard-only part matters: setup+stencil is $33.77 vs $9.71, and loading charges every line.
 
 ### 5.5 What to add from the quote
-- Components: BOM line price x (qty x N + attrition, or minimum assembly qty). Take the sum from the quote. Include global-sourcing lines.
+- Components: BOM line price x (qty x N + attrition, or minimum assembly qty). Take the sum from the BOM tool export, which matches the quote's Components line to the cent (5.6). Include global-sourcing lines.
 - PCB fab: from the quote (5 pcs minimum).
 - Shipping: from the quote. Brazil landed multiplier x1.93 to x2.00 on the declared value `[INF]`.
+
+### 5.6 Calibration: two navigator-usb quotes, 2026-12-07 `[QUOTE]`
+Standard PCBA, 10 boards, two sides, 32 x 55 mm, 4 layers, ENIG. Charge Details of the two quotes (the screenshots
+and the BOM tool export are the user's), the model of 5.2 with the profile values, and the delta:
+
+| Line | Quote 1 | Quote 2 | Model | Note |
+|---|---|---|---|---|
+| PCB | 14.00 | 14.00 | not modelled | "Special Offer", via covering 0.00; give it with `--pcb` |
+| Setup | 51.50 | 51.50 | 51.50 | 2 x 25.75; the page says 25.56 |
+| Stencil | 16.54 | 16.54 | 16.54 | 2 x 8.27; the page says 8.21 |
+| Panel, Large size | 0.00 | 0.00 | 0 | no rails fee on a board under 70 x 70 mm |
+| Components (44 items) | 204.94 | 187.62 | from `--bom` | quote 2 = the sum of the export's 44 lines to the cent |
+| Feeder loading | 68.20 | 68.20 | 68.20 | 44 x 1.55: every line, Basic and Extended; no Extended fee |
+| SMT assembly | 8.00 | 8.21 | 8.12 | 416 pads x 10 boards x 0.0016 would be 6.66; see below |
+| X-ray | 41.50 | 41.50 | 41.50 | 50 parts x 0.83, so 5 parts per board; the footprint guess was 10 (49.00) |
+| Packaging | 0.51 | 0.51 | 0.50 | |
+| **PCBA** | **391.19** | **374.08** | 373.98 | within 0.1 % when given the quote's components |
+
+What the quotes settle:
+- **The fee-only estimate** printed $191.47 for 10 boards and read as the order price. It was $186.46 of fees (quote 2
+  without components) plus $187.62 of parts plus $14.00 of PCB. The fee model itself was within 2.7 % of the fees;
+  the 5.01 net error was X-ray +7.50 (guess of 10 parts, not 5), SMT -1.55, loading -0.88, setup and stencil -0.50
+  and Confirm Parts Placement +0.45, which the quotes don't carry.
+- **Components** need the BOM export. The export's header total (188.79) is 1.17 above its own 44 lines: the CAN
+  line, which also carries the I2C connector (same LCSC part, the I2C row reads "Unconfirmed"), counted twice. The
+  quote charged 187.62. Attrition and minimum quantities were 3.95 of it (passives +10 to +30 pieces, most ICs +0).
+- **Quote 1 vs 2:** components differ by 17.32 and SMT by 0.21, everything else is equal. So the BOM matched
+  differently (another part or price on some lines, with about 13 fewer joints per board in quote 1); the files
+  don't say which. Compare the BOM exports of the two to find out.
+- **X-ray tiers** bill the whole count at one rate: 50 x 0.83 = 41.50 where tier by tier is 49.70.
+- **SMT** is 5000 joints in quote 1 (8.00) and 5130 in quote 2 (8.21) at 0.0016, against 4160 pads. The ratio 1.22
+  is only a fit. `[UNVERIFIED]` how JLC counts joints, and whether 8.00 is a minimum.
+- **Which 5 parts JLC X-rays** is unknown: the part page (checked for the TPS2121RUXR) has no X-ray flag.
 
 ## 6. Input the analysing AI should request, and the output it should produce
 
@@ -545,7 +579,6 @@ Observations from this snapshot (`[INF]`, from the lists above):
 - A full PCB price table by layer count and size. Only the anchors in 2.1 exist, and the 4-layer $7 comes from a third party.
 - Impedance-control fee, castellated-hole fee, gold-finger fee, and the exact ENIG premium. The ENIG premium of about +$16.60 to +$16.80 per small order is third-party.
 - When "pre-reflow soldering $0.016/joint" and the "fixture" lines apply.
-- Whether X-ray tiers apply to the whole component count or marginally.
 - Whether OSP is allowed on Economic PCBA (not in its finish table).
 - Brazil: that JLCPCB is outside Remessa Conforme; how JLCPCB declares the value; the carrier's clearance fee.
 - Shipping rates (no table; quote page only).

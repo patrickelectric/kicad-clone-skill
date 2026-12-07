@@ -75,7 +75,7 @@ comes from `PATH`, the macOS app or `$KICAD_CLI`.
 | Script | Does |
 |---|---|
 | `jlc_setup.py <pro>` | Design rules, size presets and net classes from the profile, plus the JLC `.kicad_dru` |
-| `jlc_cost.py <pcb> [n ...]` | JLCPCB Standard PCBA fee estimate from the board |
+| `jlc_cost.py <pcb> [n ...] [--bom xls --pcb usd --xray-count n]` | JLCPCB Standard PCBA price from the board and the BOM tool export: fees, parts, PCB |
 | `sch_blocks.py <sch>` | Block frames, items outside them, gaps and margins |
 | `sch_compact.py <sch> --layout <json>` | Packs the blocks into rows with one gap, on a page that fits |
 | `move_to_subsheet.py <root> --name <Sheet>` | Moves the circuit into a sub-sheet so a front page can be the root |
