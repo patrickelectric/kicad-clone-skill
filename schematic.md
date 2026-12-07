@@ -105,7 +105,7 @@ Everything that holds a net name or a sheet path follows; `scripts/move_to_subsh
 - By hand: `.kicad_dru` conditions and anything else that quotes a local net name.
 - Production: the copper gerbers (X2 net attributes) and the IPC-D-356 netlist carry net names. Back up, regenerate,
   and check that only net names changed by comparing with the prefix mapped back.
-  IPC-D-356 keeps the last 14 characters of a long name: check the nets stay distinct.
+  IPC-D-356 keeps the last 14 characters of a long name, in upper case: check the nets stay distinct.
 
 Prove the move before committing:
 

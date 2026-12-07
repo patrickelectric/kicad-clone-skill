@@ -10,8 +10,9 @@ The files JLC builds from, and the traps between a clean DRC and a board that co
   board commit, never mixed with it. `production/backups/` stays out of git.
 - Regenerate after every board change. Compare the gerbers with the last commit without their creation-date
   lines: only the layers the change touched may differ.
-- Production files carry net names (gerber attributes, IPC-D-356 keeps the first 14 characters). Keep net names
-  short and readable.
+- Production files carry net names: the copper gerbers as X2 attributes, and the IPC-D-356 netlist, which keeps
+  only the last 14 characters of a name, in upper case. Keep net names short, and check the nets stay distinct
+  there.
 
 ## Placement file (CPL)
 
