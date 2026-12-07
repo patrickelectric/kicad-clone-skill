@@ -9,9 +9,9 @@ render (`scripts/pcb_render.sh`) and the open questions.
   on a side, JLC adds rails or a panel, and the fee shows on the quote (cost.md). Don't grow the board for it.
 - Mounting holes are KiCad `MountingHole` footprints with a pad (parts.md). Keep parts and tracks out of the screw
   head and standoff area round each hole, on both sides.
-- Default: every SMD part on the top side. One SMD part on the bottom adds a second setup and stencil to every
-  order; `scripts/jlc_cost.py` lists the bottom parts and shows that cost. When the room needs the bottom side,
-  propose it with what it saves and what it costs; the user decides.
+- **Default:** every SMD part on the top side. One SMD part on the bottom adds a second setup and stencil to
+  every order; `scripts/jlc_cost.py` lists the bottom parts and shows that cost. When the room needs the bottom
+  side, propose it with what it saves and what it costs; the user decides.
 
 ## Connectors on the board edge
 
@@ -28,14 +28,14 @@ render (`scripts/pcb_render.sh`) and the open questions.
 
 ## Blocks
 
-- Place block by block, in the order of the schematic: the MCU and its decoupling, the clock, then each interface
-  near its connector, then power.
+- **Default:** place block by block, in the order of the schematic: the MCU and its decoupling, the clock, then
+  each interface near its connector, then power.
 - Decoupling caps sit next to the pin they decouple, on the same side. Choose the side of a cap from the plane
   map: its via sits past the cap pad, away from the pin, and must land in the zone of its net.
-- A crystal and its load caps sit next to the MCU pins, with nothing else routed under them.
-- Fine-pitch parts keep room round them for the fan-out: a via ring outside a QFN needs about one via pitch plus
-  clearance on every side that has signals.
-- Leave room for the GND pour to reach every GND pad and for the stitching vias between parts.
+- **Default:** a crystal and its load caps sit next to the MCU pins, with nothing else routed under them.
+- **Default:** fine-pitch parts keep room round them for the fan-out: a via ring outside a QFN needs about one
+  via pitch plus clearance on every side that has signals.
+- **Default:** leave room for the GND pour to reach every GND pad and for the stitching vias between parts.
 
 ## Swapping a footprint
 

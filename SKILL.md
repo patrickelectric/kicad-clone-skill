@@ -18,9 +18,10 @@ description: >-
 
 # KiCad boards for JLCPCB
 
-Build a KiCad board, schematic and PCB, that JLCPCB can make and assemble. Every rule
-here came from a correction made on a finished 4-layer board; the reason sits next to the rule. JLCPCB only:
-no other fab, no other assembler.
+Build a KiCad board, schematic and PCB, that JLCPCB can make and assemble. Most rules
+here came from corrections and rules on a finished 4-layer board, with the reason next to the rule. The
+rest is sound practice marked **Default**: follow it unless the board gives a reason not to, and say so when you
+don't. JLCPCB only: no other fab, no other assembler.
 
 Every number (JLC limits, fees, house sizes) lives in [profile.toml](profile.toml), with its source and the date
 it was checked. The Markdown files name the key (`house.pcb.corner_cut`) rather than repeat the value. When a
