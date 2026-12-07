@@ -6,6 +6,9 @@ already holds.
 ## Libraries
 
 - Symbols, footprints and 3D models come from the KiCad libraries. Never draw a symbol or footprint by hand.
+- A KiCad footprint may be changed only for paste or mask (a paste window removed for a thermal via, say), never
+  for its copper. Save the copy in the `project` library (`lib/project`) under a name that says what changed, and
+  point the part at it; the KiCad original stays untouched. `jlc` holds only easyeda2kicad imports.
 - Look for a KiCad footprint from the part's own maker first. Only when KiCad has no footprint that fits the
   part (a land pattern from another maker does not fit), import it from JLC/EasyEDA, one part at a time:
 

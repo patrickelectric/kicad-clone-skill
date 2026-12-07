@@ -19,7 +19,8 @@ and the scripts beside it:
     ├── <board>.kicad_dru     templates/jlc.kicad_dru
     ├── circuit.kicad_sch     the circuit, under an overview root page (schematic.md)
     ├── fabrication-toolkit-options.json
-    ├── lib/                  project library, only for parts KiCad lacks (lib/jlc for easyeda2kicad)
+    ├── lib/jlc/              footprints imported with easyeda2kicad, only for parts KiCad lacks
+    ├── lib/project/          KiCad footprints we changed (paste or mask only), under their own names
     ├── fp-lib-table, sym-lib-table
     └── production/           Fabrication Toolkit output, committed
 ```
