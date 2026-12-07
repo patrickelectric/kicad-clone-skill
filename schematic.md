@@ -80,6 +80,10 @@ An R+C filter is one vertical column on the run: supply label on top, R, junctio
 - It holds a block diagram, a power tree, notes, a board view, a legend and the filled title block:
   - block diagram: the MCU as one filled block, its interfaces as cells around it, external parts as boxes outside,
     joined by thin double-headed arrows with small bus labels;
+  - I2C addresses: every I2C device shows its 7-bit bus address in hex (`0x68`), next to the device or on its bus.
+    Take it from the datasheet and from how the device's address pins are wired in the schematic (tied to GND,
+    to the supply, or set by a strap), never from the datasheet default alone. Two devices on one bus never share
+    an address;
   - power tree: one colour per supply net, thick arrows from source to loads, regulators, ESD parts and switches as boxes;
   - notes: short boxes for behaviour the schematic does not show, such as a boot default or a missing fallback;
   - board view: top and bottom, a box per main part at its courtyard position, the bottom mirrored as seen from below.
