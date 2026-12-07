@@ -5,12 +5,13 @@ render (`scripts/pcb_render.sh`) and the open questions.
 
 ## Board
 
-- The outline sits on `Edge.Cuts` with rounded corners. Keep the board at or above `jlc.pcb.panel_min` on both
-  sides, or JLC adds rails on Standard PCBA (cost.md).
+- The outline sits on `Edge.Cuts` with rounded corners. The product sets the board size: under `jlc.pcb.panel_min`
+  on a side, JLC adds rails or a panel, and the fee shows on the quote (cost.md). Don't grow the board for it.
 - Mounting holes are KiCad `MountingHole` footprints with a pad (parts.md). Keep parts and tracks out of the screw
   head and standoff area round each hole, on both sides.
-- Keep every SMD part on the top side. A part on the bottom pays a second setup and stencil: propose it only with
-  what it saves in room, and what it costs.
+- Default: every SMD part on the top side. One SMD part on the bottom adds a second setup and stencil to every
+  order; `scripts/jlc_cost.py` lists the bottom parts and shows that cost. When the room needs the bottom side,
+  propose it with what it saves and what it costs; the user decides.
 
 ## Connectors on the board edge
 
