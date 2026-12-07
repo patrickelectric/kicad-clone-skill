@@ -8,7 +8,9 @@ a through via that clears every other net on every copper layer by --clearance, 
 pad), other vias, and the board outline by --edge.  On a layer split into zones of several nets, the via must
 also land inside one zone with its edge --margin inside the border.  Prints each pocket with the free spot
 nearest its middle, or none: then move the tracks that fence it in.  Area is not a filter: fill every pocket
-where a via fits.  Run it from the project directory, so the .kicad_pro and .kicad_dru rules apply."""
+where a via fits.  Run it from the project directory, so the .kicad_pro and .kicad_dru rules apply.
+
+Exits 1 when a pocket has a via spot (a via to add); pockets with no spot are listed but do not fail."""
 import argparse
 import math
 import sys
@@ -109,4 +111,4 @@ for z in b.Zones():
                 b.GetLayerName(L), area, T(box.GetLeft()), T(box.GetTop()), T(box.GetRight()), T(box.GetBottom()),
                 best or 'none, move the tracks around it'))
 print('summary: %d pockets, %d with a via spot' % (count, spots_found))
-sys.exit(1 if count else 0)
+sys.exit(1 if spots_found else 0)
