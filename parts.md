@@ -57,8 +57,8 @@ already holds.
   current-sense resistors, sensor support caps.
 - Check MLCC DC-bias derating when merging capacitor values: small low-voltage packages lose most of their
   capacitance at the rail voltage.
-- Prefer SOIC, SOT or TSSOP over QFN, DFN, LGA or BGA when the choice is free: a hidden-joint part pays X-ray on
-  every board (`jlc.xray`).
+- When the choice is free, prefer the part without JLC's X-ray flag (part page, `jlc_cost` prints it): a flagged
+  part pays X-ray on every board (`jlc.xray`). The flag is per part number, not per package.
 - Keep the parts on one side when the board allows it: one SMD part on the bottom pays a second setup and stencil.
 
 ## Connectors, switches, jumpers
