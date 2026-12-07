@@ -11,7 +11,8 @@ scripts/jlc_cost.py <board>/<board>.kicad_pcb 5 10
 ```
 
 It reads the board and prints the BOM lines, SMD joints, X-ray parts, assembled sides, hand-soldered parts and
-the assembly fees for each board count. Run the DRC parity check first, so the board fields match the schematic.
+the assembly fees for each board count. X-ray is a guess from the footprint: check it against "X-ray Inspection:
+Required" on each part's JLC page and correct it with `--xray REF,...` and `--no-xray REF,...`. Run the DRC parity check first, so the board fields match the schematic.
 Parts, PCB fabrication and shipping come only from the live quote (`sources.live_quote`). Import into Brazil
 multiplies the landed cost by about 1.93 to 2.0 (II 60 % plus ICMS).
 
@@ -21,7 +22,7 @@ multiplies the landed cost by about 1.93 to 2.0 (II 60 % plus ICMS).
 |---|---|---|
 | Feeder loading | every unique LCSC number, Basic or Extended (Standard PCBA) | `jlc.assembly.feeder_loading_per_line` |
 | Setup and stencil | per side: one SMD part on the bottom pays both again | `setup_per_side`, `stencil_per_side` |
-| X-ray | every QFN, DFN, SON, LGA, WLCSP or BGA placement, on every board, by tier | `jlc.xray.tiers` |
+| X-ray | every part with an exposed pad or area-array pads (QFN, DFN, SON, LGA, CSP, BGA), on every board, by tier; not 4-pad crystals or oscillators | `jlc.xray.tiers` |
 | SMT joints | per joint, with a minimum charge per board | `smt_joint`, `min_smt_per_board` |
 | THT | only parts JLC solders: labour per order plus per joint | `hand_soldering_per_order`, `manual_joint` |
 | Fab | vias under `house.pcb.via`, via-in-pad (POFV), thin tracks, ENIG, odd thickness | `jlc.via_surcharge` |
