@@ -88,7 +88,7 @@ comes from `PATH`, the macOS app or `$KICAD_CLI`.
 | `pcb_vias.py <pcb>` | Via size, via in pad, vias in a plane gap, off-centre crossings, vias near a bend |
 | `pcb_fab.py <pcb>` | Mounting rings, SMD attribute, stray LCSC fields, datasheets, bottom-side and hand-soldered parts |
 | `pcb_drc.py <pcb>` | Full DRC with parity, summarised |
-| `pcb_diff.py <old> <new>` | What a hand edit changed: footprints, tracks, vias, zones |
+| `pcb_diff.py <old> <new>` | What a hand edit changed: footprints, their fields and silk, tracks, vias, zones, board graphics |
 | `pcb_route.py` | Library for scripted hand routing: octilinear paths, cut corners, vias |
 | `pcb_render.sh <pcb> <dir>` | Top and bottom to PNG, `--3d` for renders |
 | `pcbnew/pcb_pockets.py <pcb>` | Pour islands KiCad drops, with a via spot for each (KiCad's Python) |

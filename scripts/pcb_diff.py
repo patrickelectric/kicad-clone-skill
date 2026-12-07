@@ -3,8 +3,12 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""What changed between two boards: footprints moved, rotated or flipped, tracks and vias added or removed,
-zone outlines changed.  Use it to read a hand edit before explaining it.  Read only.
+"""What changed between two boards: footprints moved, rotated or flipped, their fields and graphics (reference
+and value position, silk, fab and user drawings, text), tracks and vias added or removed, zone outlines, and
+board-level graphics and text.  Use it to read a hand edit before explaining it.  Read only.
+
+Footprint graphics are compared in the footprint's own frame, so a moved part shows only as moved.  Pads, 3D
+models and the zone fill are left out.
 
 Each board is a .kicad_pcb path or REV:path (a git revision, e.g. HEAD:board/board.kicad_pcb).
 
@@ -19,7 +23,11 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kicad_sexpr import Board  # noqa: E402
+from kicad_sexpr import Board, first, kids, props  # noqa: E402
+
+SKIP = {'uuid', 'tstamp'}
+FP_GRAPHICS = ('property', 'fp_text', 'fp_line', 'fp_rect', 'fp_circle', 'fp_arc', 'fp_poly', 'fp_text_box')
+GRAPHICS = ('gr_line', 'gr_rect', 'gr_circle', 'gr_arc', 'gr_poly', 'gr_curve', 'gr_text', 'gr_text_box', 'dimension')
 
 
 def load(spec):
@@ -33,6 +41,28 @@ def load(spec):
         f.close()
         spec = f.name
     return Board(spec)
+
+
+def canon(node):
+    """a node as text, without uuids, so the same item compares equal across saves"""
+    if not isinstance(node, list):
+        return node
+    return '(' + ' '.join(str(canon(c)) for c in node if not (isinstance(c, list) and c and c[0] in SKIP)) + ')'
+
+
+def graphics(b):
+    """footprint fields and graphics per reference, and board-level graphics, as sets of canonical text"""
+    out = set()
+    for f in kids(b.tree, 'footprint'):
+        ref = props(f).get('Reference', '')
+        for c in f[1:]:
+            if isinstance(c, list) and c and c[0] in FP_GRAPHICS:
+                out.add(('fp', ref, canon(c)))
+    for c in b.tree[1:]:
+        if isinstance(c, list) and c and c[0] in GRAPHICS:
+            layer = first(c, 'layer')
+            out.add(('board', layer[1] if layer else '', canon(c)))
+    return out
 
 
 def items(b, nets):
@@ -56,10 +86,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('old')
     ap.add_argument('new')
-    ap.add_argument('--net', action='append', help='only these nets (repeatable)')
+    ap.add_argument('--net', action='append', help='only the tracks, vias and zones of these nets (repeatable)')
     a = ap.parse_args()
-    fa, ta, za = items(load(a.old), a.net)
-    fb, tb, zb = items(load(a.new), a.net)
+    old, new = load(a.old), load(a.new)
+    fa, ta, za = items(old, a.net)
+    fb, tb, zb = items(new, a.net)
+    ga, gb = (set() if a.net else graphics(old)), (set() if a.net else graphics(new))
     n = 0
     for ref in sorted(set(fa) | set(fb)):
         if fa.get(ref) != fb.get(ref):
@@ -73,6 +105,10 @@ def main():
         for z in sorted(s, key=str):
             n += 1
             print(sign, z[0], z[1], z[2], '%d points' % len(z[3]), z[3][:4], '...' if len(z[3]) > 4 else '')
+    for sign, s in (('-', ga - gb), ('+', gb - ga)):
+        for g in sorted(s, key=str):
+            n += 1
+            print(sign, g[0], g[1], g[2][:160] + ('...' if len(g[2]) > 160 else ''))
     print('%d differences' % n)
     sys.exit(1 if n else 0)
 
