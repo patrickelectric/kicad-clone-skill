@@ -1,0 +1,69 @@
+(version 1)
+
+# JLCPCB multilayer limits plus 15 % margin, for the checks KiCad has no Board Setup field for.
+# The Board Setup constraints come from scripts/jlc_setup.py. Each JLC number below is a profile.toml
+# key: when the profile changes, change the rule here too.
+# Source: jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-07. Value = JLC limit x 1.15.
+# On a 2-layer board raise the annular ring to 0.207 (JLC 0.18) and the plated slot to 0.575 (JLC 0.50).
+#
+# Keep every comment on its own line: kicad-cli silently ignores a file with a comment after a rule.
+
+# JLC 0.28, jlc.pcb.pth_to_track
+(rule "JLC+15%: PTH hole to copper"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.322mm)))
+
+# JLC 0.30, jlc.pcb.inner_pth_hole_to_copper
+(rule "JLC+15%: inner PTH hole to copper"
+	(layer inner)
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.345mm)))
+
+# JLC 0.15, jlc.pcb.pth_annular_ring (multilayer absolute minimum)
+(rule "JLC+15%: PTH annular ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint annular_width (min 0.1725mm)))
+
+# JLC 0.45, jlc.pcb.pad_hole_to_hole
+(rule "JLC+15%: pad hole to pad hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.5175mm)))
+
+# JLC 0.15, jlc.pcb.smd_pad_to_pad
+(rule "JLC+15%: pad to pad, different nets"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Net != B.Net")
+	(constraint clearance (min 0.1725mm)))
+
+# JLC 0.10, jlc.pcb.pad_to_track
+(rule "JLC+15%: pad to track"
+	(condition "A.Type == 'Pad' && B.Type == 'Track' && A.Net != B.Net")
+	(constraint clearance (min 0.115mm)))
+
+# JLC 0.50, jlc.pcb.npth_drill
+(rule "JLC+15%: NPTH minimum hole"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'")
+	(constraint hole_size (min 0.575mm)))
+
+# JLC 0.35, jlc.pcb.plated_slot (multilayer)
+(rule "JLC+15%: plated slot width"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X != A.Hole_Size_Y")
+	(constraint hole_size (min 0.4025mm)))
+
+# JLC 0.15, jlc.pcb.silk_to_pad
+(rule "JLC+15%: silkscreen to pad"
+	(layer "?.Silkscreen")
+	(condition "B.Type == 'Pad'")
+	(constraint silk_clearance (min 0.1725mm)))
+
+# JLC 0.15, jlc.pcb.silk_line_width
+(rule "JLC+15%: silkscreen line width"
+	(layer "?.Silkscreen")
+	(constraint track_width (min 0.1725mm)))
+
+# Exceptions go below, one per case: a narrow condition, the reason in a comment above it and,
+# to silence a check, (severity ignore). Example: a fine-pitch land pattern from the KiCad library
+# that leaves exactly JLC's 0.15 mm between pads, without the margin.
+#
+# (rule "Fine-pitch land pattern: pad to pad"
+# 	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Net != B.Net && A.memberOfFootprint('U3') && B.memberOfFootprint('U3')")
+# 	(constraint clearance (min 0.15mm)))
