@@ -72,7 +72,7 @@ An R+C filter is one vertical column on the run: supply label on top, R, junctio
 
 - KiCad opens the root sheet first, so a front page (an overview or block diagram) is the root sheet and the circuit sits in a sub-sheet.
   See the next section for what that renames.
-- The overview is graphics only: rectangles, polylines, circles and text. No symbols, wires, labels or pins, so the netlist stays the same.
+- The overview is graphics only: rectangles, polylines, circles, arcs and text. No symbols, wires, labels or pins, so the netlist stays the same.
 - Every name on it comes from the design: parts, references, values and nets from the exported netlist
   (`kicad-cli sch export netlist --format kicadxml`), part positions from the board.
   Never take a bus, a part or a feature from a datasheet or a brief: check which bus each part really sits on (I2C or SPI),
@@ -91,7 +91,31 @@ An R+C filter is one vertical column on the run: supply label on top, R, junctio
 - Section frames are solid thin lines. KiCad's SVG plotter carries a dash style over to the shapes plotted after a dashed one,
   so solid lines and arrows come out dashed in the exported files.
 - Export without the theme background (`--no-background-color`), or the PNG comes out tinted.
-- Draw it with a script kept out of the project files, so it can be redrawn when the design changes.
+- Draw it with a script kept out of the project files, so it can be redrawn from the netlist and the board when the design changes.
+- Draw the parts, not plain boxes. A connector or card takes its outline from its KiCad library symbol (a microSD with its notch and step).
+  A chip glyph or a pin row takes its pads from the footprint on the board: each pad becomes a lead on its own side,
+  the exposed pad is left out and a dot marks pin 1. Contacts and pads use one gold everywhere: fill `212 175 55`, edge `150 115 25`.
+  A USB-C is a rounded pill with a row of gold contacts and its name above; a button is a square housing with a round cap and four legs;
+  a crystal is its real body with the pads and the frequency beside it; an LED is its body with the lens and its pads.
+  Draw only what the design has.
+- Every connector gets its own colour, picked by measured distance: a CIE76 ΔE of about 25 or more between any two connectors,
+  and clear of the power net, MCU and note colours. Look at a contact sheet of the swatches before using them.
+  A connector keeps its colour in every view, and the legend gets a group with one swatch per connector.
+- Blocks are rounded boxes (arc points on a polyline) with a coloured title band and a 0.6 mm L-shaped shadow at the lower right.
+  Pictograms have thin navy outlines (0.2 mm) over light fills. Keep the palette values in one place in the script.
+- The plotters, not the file order, decide what lies on top:
+  - shapes of one type go through an unstable sort before plotting, so overlapping fills stack in no fixed order (SVG, PDF and screen);
+  - every fill is plotted before every outline, and a fill with a stroke gets an outline of its own round it.
+- So no two fills overlap:
+  - a shape inside another is a hole in it, joined to the outline by a vertical bridge. Merge the holes from the top down, so no bridge crosses one;
+  - a box outline is a ring fill, not a stroke; a shadow is an L beside the box; an arrowhead is a fan of strokes;
+  - give each fill stroke width -1: KiCad then plots no outline, and the bridges leave no line. A transparent stroke works in the SVG only.
+  - The script reports any two fills of different colours that partly overlap.
+- After a redraw:
+  - `scripts/netlist_compare.py <rev>:<root> <root>` finds the same components and nodes, and ERC the same counts per violation type;
+  - `scripts/sch_text_overlap.py` and `check_schematic_legibility` find no new overlap, and the overview holds no symbol, wire or label;
+  - render with `scripts/sch_render.sh`, crop every pictogram and look at it;
+  - export the PDF too (`kicad-cli sch export pdf --no-background-color`, then `pdftoppm`) and compare it: the plotters differ.
 
 ## Moving the circuit into a sub-sheet
 
