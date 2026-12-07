@@ -225,11 +225,34 @@ class Board:
                     (cx, cy), (ex, ey) = [tuple(map(float, first(c, k)[1:3])) for k in ('center', 'end')]
                     r = math.hypot(ex - cx, ey - cy)
                     pts += [(cx - r, cy - r), (cx + r, cy + r)]
+                elif c[0] == 'gr_arc':
+                    pts += arc_extremes(*[tuple(map(float, first(c, k)[1:3])) for k in ('start', 'mid', 'end')])
                 else:
-                    pts += [tuple(map(float, first(c, k)[1:3])) for k in ('start', 'mid', 'end') if first(c, k)]
+                    pts += [tuple(map(float, first(c, k)[1:3])) for k in ('start', 'end')]
         if not pts:
             raise SystemExit('no Edge.Cuts outline on the board')
         return min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)
+
+
+def arc_extremes(s, m, e):
+    """end points of the arc through s, m, e plus every point where it crosses an axis of its circle (its extremes)"""
+    d = 2 * (s[0] * (m[1] - e[1]) + m[0] * (e[1] - s[1]) + e[0] * (s[1] - m[1]))
+    if abs(d) < 1e-12:
+        return [s, m, e]
+    q = [p[0] ** 2 + p[1] ** 2 for p in (s, m, e)]
+    cx = (q[0] * (m[1] - e[1]) + q[1] * (e[1] - s[1]) + q[2] * (s[1] - m[1])) / d
+    cy = (q[0] * (e[0] - m[0]) + q[1] * (s[0] - e[0]) + q[2] * (m[0] - s[0])) / d
+    r = math.hypot(s[0] - cx, s[1] - cy)
+    ang = [math.atan2(p[1] - cy, p[0] - cx) for p in (s, m, e)]
+    ccw = (ang[1] - ang[0]) % (2 * math.pi) < (ang[2] - ang[0]) % (2 * math.pi)
+    sweep = (ang[2] - ang[0]) % (2 * math.pi)
+    pts = [s, e]
+    for k in range(4):
+        a = k * math.pi / 2
+        off = (a - ang[0]) % (2 * math.pi) if ccw else (ang[0] - a) % (2 * math.pi)
+        if off <= (sweep if ccw else 2 * math.pi - sweep):
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
 
 
 def on_layer(layers, layer):
