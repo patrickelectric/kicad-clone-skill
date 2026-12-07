@@ -53,7 +53,7 @@ outline, connectors and their positions, which parts are fixed, quantity.
 | Stage | What | Read |
 |---|---|---|
 | 1. Set up | New repository from [templates/](templates/), `scripts/jlc_setup.py` for rules and net classes | [workflow.md](workflow.md) |
-| 2. Parts | KiCad library parts, LCSC number in JLC stock, Basic first, price cap, local datasheet | [parts.md](parts.md) |
+| 2. Parts | KiCad library parts, LCSC number in JLC stock, Basic first, few Extended lines, local datasheet | [parts.md](parts.md) |
 | 3. Schematic | Blocks, caps on pins, GND symbols, overview front page, compact sheets, ERC | [schematic.md](schematic.md) |
 | 4. Placement | Outline, connectors on the edge, ICs, decoupling on the supply path; approved before routing | [placement.md](placement.md) |
 | 5. Routing | Stackup and planes, scripted hand routing at 45 degrees, pours, stitching, pockets | [routing.md](routing.md) |

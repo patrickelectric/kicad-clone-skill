@@ -84,8 +84,6 @@ min_resolved_spokes = 2
 # --- House values of this skill ---------------------------------------------------------
 
 [house.parts]
-max_unit_price = 3.0             # USD per part: above it, look for a cheaper part; above max_unit_price_hard, ask first
-max_unit_price_hard = 4.0
 passive_package = "0603"         # one package per value; 0402 only where the room forces it
 solder_jumper_footprint = "Resistor_SMD:R_0805_2012Metric"
 

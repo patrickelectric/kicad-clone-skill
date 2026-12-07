@@ -33,11 +33,11 @@ already holds.
   stock: a part only LCSC lists may not be assemblable, and LCSC stock is not JLC stock.
 - Read the "PCBA type" on the part page. One "Standard only" part (most LGA and WLP sensors, every 0201) puts the
   whole order on Standard PCBA, which sets the fee model (cost.md). Know this before choosing the rest.
-- Prefer Basic parts, then Preferred Extended, then Extended. On Standard PCBA every unique line pays the same
-  feeder fee, so the library tier mostly matters for stock and price; on Economic every Extended line pays more.
-- Keep the unit price under `house.parts.max_unit_price`. Above it, look for a cheaper equivalent first; above
-  `house.parts.max_unit_price_hard`, ask the user before using the part. The MCU and parts the design is built
-  around are the user's call anyway.
+- Prefer Basic parts, then Preferred Extended, then Extended, and keep the number of unique Extended parts low. On
+  Standard PCBA every unique line pays the same feeder fee, so the library tier mostly matters for stock and
+  price; on Economic every Extended line pays more.
+- Among parts that do the job, pick the cheaper one at the order quantity, and say what an expensive part costs
+  when you propose it. The MCU and the parts the design is built around are the user's call.
 - Prefer parts with deep stock over the last few hundred on the reel. A part JLC has to source globally takes 9
   to 20 business days, has a minimum order and can't be cancelled.
 
