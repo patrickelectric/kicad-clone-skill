@@ -122,9 +122,13 @@ stage.
 - One stage script per block (`route_<block>.py`), each clearing and laying only its own nets. One line per
   track, with a comment saying why the path runs there. Points come from pad centres (`B.pad(ref, num)`) where
   they can, explicit coordinates where they must.
-- A `run_all.sh` runs every stage in order on a scratch copy, then the T fixes, the zone fill, stitching, a second
-  fill, pocket vias and a final DRC. Keep it next to the stage scripts in the board repository: it is board
-  specific.
+- A `run_all.sh` runs every stage in order on a scratch copy, then `scripts/pcb_drc.py` (which fills the zones in
+  memory) and `scripts/pcbnew/pcb_pockets.py`. Keep it next to the stage scripts in the board repository: it is
+  board specific.
+- No tool in this repository writes the T-to-Y cuts, the stitching vias or the pocket vias. Do them by hand, or
+  as lines in the stage scripts so the next full run keeps them: cut every T `pcb_tracks.py --check tees` lists
+  into a Y, stitch by the rule above, and give each pocket `pcb_pockets.py` reports the via at its spot. Then run
+  the checks again.
 - `track()` makes the path octilinear and cuts the corners. A corner next to another net's pad may need a smaller
   cut to keep clearance: pass one size per corner. A concentric outer cut on a short leg is capped at 0.45 of the
   leg and comes out too small, opening a pour pocket between the pair: lay that cut by hand as two points with
