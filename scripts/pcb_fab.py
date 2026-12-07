@@ -15,7 +15,8 @@ notes:
   board      size, layer count, and whether JLC adds rails (under jlc.pcb.panel_min)
   bottom     assembled parts on the bottom: a second setup and stencil
   hand       parts without an LCSC field: JLC leaves them out, they are soldered by hand
-  values     one value in two footprints: two BOM lines where one would do
+  values     one value in two footprints, or in one footprint with two LCSC numbers: two BOM lines where one
+             would do
   remote     assembled parts whose datasheet is missing or only a URL"""
 import argparse
 import collections
@@ -88,6 +89,12 @@ def main():
     for v, libs in sorted(by_value.items()):
         if len(libs) > 1:
             print('note   values    %s in %d footprints: %s' % (v, len(libs), ', '.join(sorted(libs))))
+    by_part = collections.defaultdict(set)
+    for f in parts:
+        by_part[(f['props'].get('Value', ''), f['lib'].split(':')[-1])].add(f['props']['LCSC'])
+    for (v, lib), lcsc in sorted(by_part.items()):
+        if len(lcsc) > 1:
+            print('note   values    %s in %s with %d LCSC numbers: %s' % (v, lib, len(lcsc), ', '.join(sorted(lcsc))))
     if remote:
         print('note   remote    no local datasheet: %s' % ' '.join(sorted(remote)))
     print('summary: %d BOM lines, %d assembled parts; ' % (len({f['props']['LCSC'] for f in parts}), len(parts))
