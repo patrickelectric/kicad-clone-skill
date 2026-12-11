@@ -1,7 +1,7 @@
 # kicad-clone-skill
 
 A skill for designing KiCad boards for JLCPCB: parts, schematic, placement,
-routing, checks, production files and cost, with the scripts that check each step.
+routing, checks, production files, cost and a showcase page, with the scripts that check each step.
 
 ## Install
 

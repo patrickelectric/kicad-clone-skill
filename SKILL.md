@@ -8,12 +8,13 @@ description: >-
   degrees with every corner cut, whole pours and no via in a pad, JLC limits
   plus 15 % in the design rules, geometric checks the DRC does not do, the
   Fabrication Toolkit output with the CPL rotations checked against JLC's
-  footprints, and a fee estimate before ordering. Use when starting a new
-  board, choosing or swapping parts, drawing or tidying a schematic, setting
-  up design rules and net classes, placing or routing a PCB, reviewing a
-  board, reading a hand edit the user made, generating production files,
-  estimating or cutting the JLCPCB cost, or whenever a KiCad project is
-  meant to be ordered from JLCPCB.
+  footprints, a fee estimate before ordering, and a light showcase page with a
+  film rendered from the board. Use when starting a new board, choosing or
+  swapping parts, drawing or tidying a schematic, setting up design rules and
+  net classes, placing or routing a PCB, reviewing a board, reading a hand edit
+  the user made, generating production files, estimating or cutting the JLCPCB
+  cost, making a web page for a board, or whenever a KiCad project is meant to
+  be ordered from JLCPCB.
 ---
 
 # KiCad boards for JLCPCB
@@ -62,6 +63,7 @@ outline, connectors and their positions, which parts are fixed, quantity.
 | 6. Checks | DRC with parity, the geometric checks, netlist compare, renders | [checks.md](checks.md) |
 | 7. Production | Fabrication Toolkit, CPL rotations against JLC's footprints, silkscreen, regenerate | [production.md](production.md) |
 | 8. Cost | Fee estimate, cut BOM lines and the second side, live quote | [cost.md](cost.md), [jlc-pricing.md](jlc-pricing.md) |
+| 9. Website | When asked: silk reel film of the board, one light HUD page, published on a static site | [website.md](website.md) |
 
 The user reviews by hand in KiCad between stages. How to read their edits, answer them and commit the result is in
 [workflow.md](workflow.md#review-loop).
@@ -114,4 +116,5 @@ comes from `PATH`, the macOS app or `$KICAD_CLI`.
 - Fabrication Toolkit, CPL offsets, design rule files, silkscreen: [production.md](production.md)
 - What drives the JLCPCB price and how to cut it: [cost.md](cost.md); fee research and sources:
   [jlc-pricing.md](jlc-pricing.md)
+- Showcase page: the board film, the page, what keeps it light, publishing: [website.md](website.md)
 - New board repository files: [templates/](templates/)
