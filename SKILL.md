@@ -63,7 +63,7 @@ outline, connectors and their positions, which parts are fixed, quantity.
 | 6. Checks | DRC with parity, the geometric checks, netlist compare, renders | [checks.md](checks.md) |
 | 7. Production | Fabrication Toolkit, CPL rotations against JLC's footprints, silkscreen, regenerate | [production.md](production.md) |
 | 8. Cost | Fee estimate, cut BOM lines and the second side, live quote | [cost.md](cost.md), [jlc-pricing.md](jlc-pricing.md) |
-| 9. Website | When asked: silk reel film of the board, one light HUD page, published on a static site | [website.md](website.md) |
+| 9. Website | When asked: silk reel film of the board, one light HUD page, linked schematic and PCB viewer, published on a static site | [website.md](website.md) |
 
 The user reviews by hand in KiCad between stages. How to read their edits, answer them and commit the result is in
 [workflow.md](workflow.md#review-loop).
@@ -116,5 +116,5 @@ comes from `PATH`, the macOS app or `$KICAD_CLI`.
 - Fabrication Toolkit, CPL offsets, design rule files, silkscreen: [production.md](production.md)
 - What drives the JLCPCB price and how to cut it: [cost.md](cost.md); fee research and sources:
   [jlc-pricing.md](jlc-pricing.md)
-- Showcase page: the board film, the page, what keeps it light, publishing: [website.md](website.md)
+- Showcase page: the board film, the page, the design viewer, what keeps it light, publishing: [website.md](website.md)
 - New board repository files: [templates/](templates/)

@@ -1,8 +1,9 @@
 # Website
 
 A one-page showcase for a finished board: a film of the board rendered from the `.kicad_pcb` loops behind the
-page, with the specs on top. Build it only when the user asks for one. The rules come from corrections on
-the first one and from profiling it; the rest is marked **Default**.
+page, with the specs on top and the schematic and layout to explore at the bottom. Build it only when the user asks
+for one. The rules come from corrections on the first one and from profiling it; the rest is marked
+**Default**.
 
 Never touch the KiCad files while building the site: `git diff` in the hardware repository stays empty.
 
@@ -54,6 +55,53 @@ little else.
   cyan rings and ice-white flywheel on a transparent background, sized for `devicePixelRatio` (cap it at 2).
 - `<meta name="description">`, `og:title`, `og:description`, `og:image` and `theme-color` set.
 
+## Design viewer
+
+The last section, `#viewer`: the schematic and the PCB in two linked panes. Click a part or a net in one and the
+other shows it.
+
+- Self-host [KiCad WebView](https://github.com/wayri/kicad-webview), the unmodified lite build from npm
+  (`@wayrisignals/kicad-webview`, `dist/lite`), in `vendor/kicad-webview/` with its `LICENSE` (MPL-2.0) and the
+  MIT notices of Three.js and fzstd. Dark theme. No CDN.
+- Copy the design into `design/`: the `.kicad_sch` sheets, the `.kicad_pcb`, the `.kicad_pro` and a
+  `project.json` that lists them (`entry` is the board, `files` holds `path` and `url` for each). These are
+  read-only copies for the page; the KiCad files in the hardware repository stay as they are.
+- Load nothing until the reader gets close. An `IntersectionObserver` on `#viewer` with `rootMargin: '400px 0px'`
+  imports the viewer module and loads `design/` the first time it fires, then disconnects. Until then the panes
+  show a `LOADING DESIGN` status, and on failure a message to reload.
+- When `#viewer` reaches the middle of the screen, the film fades to `opacity: 0` (1 s transition) and the video
+  pauses once the fade is over. Scrolling back up brings it back and plays it again.
+- Show the sheet that holds the circuit, not a front page with only sheet symbols.
+
+### Layout
+
+- 900 px and wider: two panes side by side, schematic on the left, layout on the right.
+- Below 900 px: one pane, the schematic first, with a button in the pane header's top right corner that flips to
+  the layout and back. Stack both panes in the same grid cell and hide the inactive one with `visibility: hidden`
+  and `pointer-events: none`, never `display: none`: both viewers keep their size, camera and selection, so the
+  flip shows the part that was picked in the other pane.
+- A one-line readout under the panes names the selection: the reference with its value or pin, or the net.
+  `NOTHING SELECTED` when there is none.
+
+### Cross-probing
+
+Link the two viewers in the page, not with the library's `linkViewers()`. That helper selects the footprint but
+leaves the camera on the whole board, where a 0402 is a few dimmed pixels, worst on a phone, and it never forwards
+nets.
+
+- Turn off the properties drawer that opens on select (`setInspectOnSelect(false)`): it covers the drawing, and
+  the readout under the panes already names the part.
+- Parts and pins: map a footprint to its symbol through the symbol UUID the board saves in the footprint path,
+  both ways. Select the part, or the pin or pad by number, with `locate: false`, then centre the camera on the
+  selection and zoom to a fixed span: about 14 mm of board or 70 mm of sheet across the smaller side of the pane.
+- Nets: a net drawn in a sub-sheet is `/<Sheet>/<NET>` on the board and `<NET>` on the sheet. A board net matches
+  when it equals the sheet name or ends in `/<NET>`; forward it only when exactly one board net matches. Going
+  from the board to the sheet, take the longest sheet net the board name ends with. Select the net and fit the
+  whole drawing, since a net spans the board.
+- Clicking empty space in one pane clears the selection in both. Guard the forwarding with a flag so the select
+  event of the other viewer doesn't bounce back.
+- Dispose both viewers on `pagehide`.
+
 ## Performance
 
 Measured in headless Chrome with software rendering: with the two blurs below the specs section ran at 16 fps,
@@ -79,6 +127,13 @@ without them at about 60.
 - Headless Chrome at 1440 x 900 and at 390 x 844: 0 console errors, 0 failed requests. Look at the screenshots of
   the hero and of the specs at both sizes.
 - Profile the specs section with the film playing and a hidden tab. The tab hidden should draw nothing.
+- The viewer, at both sizes:
+  - the first load makes no request to `vendor/kicad-webview/` or `design/`; they start only near `#viewer`;
+  - the film is at opacity 0 and paused while the viewer is on screen, and plays again above it;
+  - selecting a small passive in the schematic centres the layout on its footprint, close enough to see it;
+  - on the phone size, the flip button shows the same part selected in the other pane, and back;
+  - a net from a sub-sheet selects the board net with its sheet prefix, and the other way;
+  - 0 console errors after loading and clicking through.
 - `git diff` in the hardware repository is empty.
 
 ## Publishing
