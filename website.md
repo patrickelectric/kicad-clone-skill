@@ -66,6 +66,11 @@ other shows it.
 - Copy the design into `design/`: the `.kicad_sch` sheets, the `.kicad_pcb`, the `.kicad_pro` and a
   `project.json` that lists them (`entry` is the board, `files` holds `path` and `url` for each). These are
   read-only copies for the page; the KiCad files in the hardware repository stay as they are.
+- Strip the `(filled_polygon ...)` blocks from the board copy in `design/`, never from the board in the hardware
+  repository. They are the zone fills KiCad saves, about half of the file. Cut them with a pass that counts
+  balanced parentheses and skips quoted strings, not a regex. The viewer still draws the zone outlines, tracks,
+  vias and pads, cross-probing doesn't change, the download is about half, and the traces and pads read better on
+  the dark background without the fill.
 - Load nothing until the reader gets close. An `IntersectionObserver` on `#viewer` with `rootMargin: '400px 0px'`
   imports the viewer module and loads `design/` the first time it fires, then disconnects. Until then the panes
   show a `LOADING DESIGN` status, and on failure a message to reload.
@@ -133,6 +138,7 @@ without them at about 60.
   - selecting a small passive in the schematic centres the layout on its footprint, close enough to see it;
   - on the phone size, the flip button shows the same part selected in the other pane, and back;
   - a net from a sub-sheet selects the board net with its sheet prefix, and the other way;
+  - the board copy in `design/` has balanced parentheses and no `(filled_polygon` left;
   - 0 console errors after loading and clicking through.
 - `git diff` in the hardware repository is empty.
 
