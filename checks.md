@@ -60,6 +60,8 @@ These have no script. Do them on the renders and the filled board (`scripts/pcbn
   copper of another net blocks the way. When the chain needs its via moved and the new spot makes other bends or
   skims a pad, keep the branch and say why.
 - No path turning back on one layer at a pad.
+- No staircase on any net: several `jogs` hits in a row on one net, or a run built from many pieces under 0.3 mm,
+  is a grid or A* path left in. Look at every scripted route on the render too, and redo it as straight and 45° runs.
 - No line of a group (a bus, a pair) changing its gap to its neighbour outside a bend.
 - After moving or swapping a part, its reference touches no pad, no other silk and stays on the board.
 - A swapped footprint lands on the JLC footprint of its LCSC number: rotation and worst pad offset
