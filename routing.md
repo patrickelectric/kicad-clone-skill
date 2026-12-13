@@ -22,6 +22,8 @@ can be laid again in minutes. Sizes are in `[house.pcb]` and `[house.netclasses]
   A 90° turn or a branch there is fine.
 - Use the fewest bends: a track takes the path with the least total turning. No jog that a straight run or one 45° bend can replace.
 - Two 45° bends with a short run between them become one diagonal.
+- A path from a grid or A* search comes out as a staircase: a chain of 0.05 to 0.3 mm pieces switching between 0°, 45° and 90°.
+  Never leave one in the board. Lay the path by hand, or reduce it to the fewest straight and 45° runs, then look at it on the render.
 - A pad centre off the 45° grid (QFN, LGA and TSSOP pads at odd pitches) is not a point to aim at: start or end the track on the grid inside the pad. The few µm to the centre make a jog.
 - A track over a via runs through its centre: it ends at the centre or passes straight across it.
   On a run with a cut corner, the via sits on the straight part, at least its radius plus half the track width from where the cut starts.
