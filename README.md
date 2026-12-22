@@ -5,6 +5,8 @@ routing, checks, production files, cost and a showcase page, with the scripts th
 
 ## Install
 
+> Note: Just ask your agent to install it for you, or..
+
 Link the repository into the skill directory of your agent:
 
 ```sh
