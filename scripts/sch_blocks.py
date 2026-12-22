@@ -8,17 +8,22 @@
 A block is a dashed rectangle with a bold title text in its top-left corner (solid rectangles are drawings).  Every other top-level item must lie in
 exactly one frame: a wire by all its points, a symbol, label or text by its anchor.  The report lists items that
 belong to no frame or to several (a wire running between blocks), points of an item outside its frame (fields
-too, hidden ones as warnings), the gaps between neighbouring frames and the margins to the drawing border.
+too, hidden ones as warnings), the gaps between neighbouring frames, the margins to the drawing border, and
+frames (or items of a sheet without frames) in the title block corner.
+
+The title block corner is house.schematic.title_block wide and high, inside the drawing border
+(house.schematic.border) at the bottom right of the paper.
 
 Exit status 1 when an item has no single frame, a visible point is outside its frame, frames come closer than
---min-gap, or --gap is given and a neighbour gap or margin differs from it."""
+--min-gap, a frame or item is in the title block corner, or --gap is given and a neighbour gap or margin differs
+from it."""
 import argparse
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kicad_sexpr import COORD, HEAD, points, top_items  # noqa: E402
+from kicad_sexpr import COORD, HEAD, load_profile, points, top_items  # noqa: E402
 
 FIELD = re.compile(r'\(property "(?:[^"\\]|\\.)*" "(?:[^"\\]|\\.)*"\s+\(at ([-\d.]+) ([-\d.]+)[^)]*\)(.*?)\n\t\t\)', re.S)
 
@@ -85,20 +90,46 @@ def paper(s):
     return m.group(1), w, h
 
 
+def bbox(t):
+    p = [(float(m.group(2)), float(m.group(3))) for m in COORD.finditer(t)]
+    return (min(x for x, _ in p), min(y for _, y in p), max(x for x, _ in p), max(y for _, y in p)) if p else None
+
+
+def overlaps(r, t):
+    """the rectangle r and t share, None when they only touch or miss"""
+    o = (max(r[0], t[0]), max(r[1], t[1]), min(r[2], t[2]), min(r[3], t[3]))
+    if r[2] - r[0] < 1e-6 or r[3] - r[1] < 1e-6:    # a point or a straight line has no area: inside counts
+        return o if o[0] <= o[2] + 1e-6 and o[1] <= o[3] + 1e-6 else None
+    return o if o[0] < o[2] - 1e-6 and o[1] < o[3] - 1e-6 else None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('sheet', help='.kicad_sch file')
-    ap.add_argument('--border', type=float, default=12.0, help='drawing border inset from the paper edge, mm (KiCad default sheet: 12)')
+    ap.add_argument('--border', type=float, help='drawing border inset from the paper edge, mm (default house.schematic.border)')
+    ap.add_argument('--title-block', type=float, nargs=2, metavar=('W', 'H'), help='title block corner, mm (default house.schematic.title_block)')
     ap.add_argument('--gap', type=float, help='expected gap between neighbours and to the border, mm (e.g. 5.08)')
     ap.add_argument('--min-gap', type=float, default=2.54, help='smallest allowed gap between two frames, mm')
     ap.add_argument('-q', '--quiet', action='store_true', help='only the summary')
     a = ap.parse_args()
+    H = load_profile()['house']['schematic']
+    border = H['border'] if a.border is None else a.border
+    TW, TH = a.title_block or H['title_block']
     s = open(a.sheet).read()
     frames, items, owner, bad = blocks(s)
+    name, pw, ph = paper(s)
+    T = (pw - border - TW, ph - border - TH, pw - border, ph - border)
+    fail = False
+    # a sheet without frames (an overview page) is checked item by item
+    checked = [(f['title'], f['r']) for f in frames] if frames else [(k, bbox(s[a_:b_])) for a_, b_, k in items]
+    for n, r in checked:
+        o = overlaps(r, T) if r else None
+        if o:
+            print('TITLE BLOCK: %s %s overlaps the title block corner (%.2f %.2f)-(%.2f %.2f) at (%.2f %.2f)-(%.2f %.2f)'
+                  % ('frame' if frames else 'item', '"%s"' % n if frames else n, *T, *o)); fail = True
     if not frames:
         print('no block frames (dashed rectangles with a bold title)')
-        sys.exit(0)
-    fail = False
+        sys.exit(1 if fail else 0)
     if not a.quiet:
         for f in frames:
             r = f['r']
@@ -121,9 +152,8 @@ def main():
                     print('OUTSIDE: %s point %s outside "%s"' % (k, p, frames[owner[a_]]['title'])); fail = True
     g = gaps(frames)
     vals = sorted({round(v, 3) for _, _, v in g})
-    name, pw, ph = paper(s)
     R = [f['r'] for f in frames]
-    marg = (min(r[0] for r in R) - a.border, min(r[1] for r in R) - a.border, pw - a.border - max(r[2] for r in R), ph - a.border - max(r[3] for r in R))
+    marg = (min(r[0] for r in R) - border, min(r[1] for r in R) - border, pw - border - max(r[2] for r in R), ph - border - max(r[3] for r in R))
     print('paper %s %.2f x %.2f mm, %d frames, %d items, %d not in one frame, %d hidden fields outside' % (name, pw, ph, len(frames), len(items), len(bad), hidden))
     print('neighbour gaps %s, margins L %.2f T %.2f R %.2f B %.2f' % (vals, *marg))
     if g and min(vals) < a.min_gap - 1e-3:
