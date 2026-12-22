@@ -67,6 +67,8 @@ An R+C filter is one vertical column on the run: supply label on top, R, junctio
 - If the block gets crowded, move the neighbouring blocks away instead of cramming.
 - The block is a dashed rectangle with a bold title in its top-left corner. The scripts find blocks by that shape.
 - Block rectangles never overlap or touch: keep at least 2.54 mm between any two blocks. A new block goes in free space; if there is none, move whole blocks (rectangle, title and contents together) to make room.
+- No block goes into the title block corner: the bottom-right `house.schematic.title_block` inside the sheet border stays free,
+  also when a block is added later. `scripts/sch_blocks.py` reports a frame in that corner.
 
 ## Overview page
 
@@ -170,7 +172,8 @@ Run these after every schematic change. A layout change must not change the netl
   catches text that only touches. With the KiCad MCP server, `check_schematic_legibility` must return 0 problems
   too.
 - `scripts/sch_blocks.py` on every sheet with blocks: every item in one frame, no two frames closer than
-  `house.schematic.block_min_gap`. A hidden field far from its symbol shows up here: move it to its symbol.
+  `house.schematic.block_min_gap`, and no frame in the title block corner. A sheet without blocks is checked item
+  by item. A hidden field far from its symbol shows up here: move it to its symbol.
 - `scripts/netlist_compare.py <rev before>:<root> <root>`: the same components and the same `(ref, pin)` set on
   every net.
 - `kicad-cli sch erc` from the project directory, with no new violation type.

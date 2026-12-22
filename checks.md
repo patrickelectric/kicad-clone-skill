@@ -12,9 +12,9 @@ the report until it is fixed or the user accepts it with a reason.
 | ERC | `kicad-cli sch erc --severity-all` from the project directory | no new violation type |
 | ERC exclusions on their pins | `scripts/erc_exclusions.py --dry-run <root>` | every key on its pin |
 | Text overlaps | `scripts/sch_text_overlap.py <root>` | 0 touches; `check_schematic_legibility` too with the KiCad MCP server |
-| Blocks and gaps | `scripts/sch_blocks.py <sheet>` | every item in one frame, gaps ≥ `block_min_gap` |
+| Blocks and gaps | `scripts/sch_blocks.py <sheet>` | every item in one frame, gaps ≥ `block_min_gap`, nothing in the title block corner |
 | Compaction | `scripts/sch_compact.py --dry-run <sheet>` (with its `--layout`) | nothing to move |
-| Look | `scripts/sch_render.sh <root> <dir>`, then each PNG and eeschema | balanced, nothing hidden |
+| Look | `scripts/sch_render.sh <root> <dir>`, then each PNG and eeschema | balanced, nothing hidden, the bottom-right title block clear |
 
 Details are in [schematic.md](schematic.md#checks).
 
