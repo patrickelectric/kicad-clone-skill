@@ -80,6 +80,11 @@ other shows it.
 
 ### Layout
 
+- The section spans the full width of the page: no `max-width`, and side padding of 12 to 16 px
+  (`clamp(12px, 1.2vw, 16px)`), so the schematic and the layout get as much horizontal space as possible.
+- Centre the section's eyebrow, heading and subtitle above the panes (`text-align: center`), not against the left edge.
+- The page ends with the viewer: no production files, BOM or Gerber downloads under it, and no `production/` folder
+  copied into the website repository.
 - 900 px and wider: two panes side by side, schematic on the left, layout on the right.
 - Below 900 px: one pane, the schematic first, with a button in the pane header's top right corner that flips to
   the layout and back. Stack both panes in the same grid cell and hide the inactive one with `visibility: hidden`
@@ -134,6 +139,8 @@ without them at about 60.
 - Profile the specs section with the film playing and a hidden tab. The tab hidden should draw nothing.
 - The viewer, at both sizes:
   - the first load makes no request to `vendor/kicad-webview/` or `design/`; they start only near `#viewer`;
+  - the section runs the full width with its heading centred, and the page has no horizontal overflow;
+  - nothing below the viewer, and no `production/` in the site folder;
   - the film is at opacity 0 and paused while the viewer is on screen, and plays again above it;
   - selecting a small passive in the schematic centres the layout on its footprint, close enough to see it;
   - on the phone size, the flip button shows the same part selected in the other pane, and back;
